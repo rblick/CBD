@@ -154,6 +154,7 @@ GameObject:
   - component: {fileID: 830979464227825883}
   - component: {fileID: 5902915581859952126}
   - component: {fileID: 1294871247888747294}
+  - component: {fileID: 1988352059314849143}
   m_Layer: 2
   m_Name: First Person Player
   m_TagString: Untagged
@@ -228,6 +229,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CBD.FirstPerson.FirstPersonMotor
   walkingSpeed: 3.2
+  sprintSpeed: 5.5
+  jumpHeight: 1.1
   gravity: 22
   groundLayers:
     serializedVersion: 2
@@ -400,3 +403,34 @@ MonoBehaviour:
   - {fileID: 8300000, guid: f2007f34f70b18140a91bf9efbf2bffc, type: 3}
   volume: 0.35
   pitchVariation: 0.04
+--- !u!114 &1988352059314849143
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4315833279450817005}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ab1ab21d8bea8cc4c924bfd4d5b23a0c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CBD.FirstPerson.ObjectInspection
+  eyes: {fileID: 378235303235058258}
+  outlineShader: {fileID: 4800000, guid: e3da8bcfc6ba49a4288910dd5c993ff6, type: 3}
+  blurShader: {fileID: 4800000, guid: 866aafca40ed7a2409c4afed168df265, type: 3}
+  blurIntensity: 3
+  transitionDuration: 0.22
+  defaultInspectionDistance: 4
+  displaySize: 0.5
+  rotationSpeed: 22
+  outlineColour: {r: 0.42, g: 0.87, b: 1, a: 1}
+  outlineThickness: 2
+  outlineIntensity: 0.85
+  font: {fileID: 0}
+  fontSize: 24
+  fontColour: {r: 1, g: 1, b: 1, a: 1}
+  nameOffset: {x: 0, y: 8}
+  keyColour: {r: 1, g: 0.93, b: 0.83, a: 1}
+  keyIntensity: 10
+  fillColour: {r: 0.72, g: 0.85, b: 1, a: 1}
+  fillIntensity: 6

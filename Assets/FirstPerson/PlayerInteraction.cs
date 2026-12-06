@@ -16,25 +16,42 @@ namespace CBD.FirstPerson
         public Color available = new Color(0.35f, 1f, 0.7f);
         FirstPersonInput input;
         bool targeted;
-        void Awake() => input = GetComponent<FirstPersonInput>();
+        ObjectInspection inspection;
+        void Awake()
+        {
+            input = GetComponent<FirstPersonInput>();
+            inspection = GetComponent<ObjectInspection>();
+        }
 
         void LateUpdate()
         {
             targeted = false;
-            if (!input.Captured) return;
+            if (inspection && inspection.Active)
+            {
+                inspection.Tick(input.Use);
+                return;
+            }
+            if (!input.Captured) { inspection?.Highlight(null,default); return; }
             Ray centre = eyes.ViewportPointToRay(new Vector3(0.5f, 0.5f));
             Ray ray = new Ray(eyes.transform.position, centre.direction);
-            if (!Physics.Raycast(ray, out var hit, interactionDistance, ~0, QueryTriggerInteraction.Ignore)) return;
-            if ((interactionLayers.value & (1 << hit.collider.gameObject.layer)) == 0) return;
+            if (!Physics.Raycast(ray, out var hit, eyes.farClipPlane, ~0, QueryTriggerInteraction.Ignore)
+                || (interactionLayers.value & (1 << hit.collider.gameObject.layer)) == 0)
+            {
+                inspection?.Highlight(null,default);
+                return;
+            }
             var target = hit.collider.GetComponentInParent<IInteractable>();
-            if (target == null || (target is Behaviour b && !b.isActiveAndEnabled)) return;
-            targeted = target.CanInteract(gameObject);
+            var item = target as InspectableObject;
+            float range = item && item.interactionDistance > 0 ? item.interactionDistance : interactionDistance;
+            targeted = hit.distance <= range && target != null && !(target is Behaviour b && !b.isActiveAndEnabled)
+                && target.CanInteract(gameObject);
+            inspection?.Highlight(targeted ? item : null,hit.point,hit.collider);
             if (targeted && input.Use) target.Interact(gameObject);
         }
 
         void OnGUI()
         {
-            if (Event.current.type != EventType.Repaint || !input.Captured) return;
+            if (Event.current.type != EventType.Repaint || !input.Captured || (inspection && inspection.Active)) return;
             Rect viewport = eyes.pixelRect;
             float side = targeted ? size + 2 : size;
             Color previous = GUI.color;

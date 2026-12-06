@@ -14,7 +14,8 @@ namespace CBD.FirstPerson
         public Vector2 Move => Captured ? Vector2.ClampMagnitude(move.ReadValue<Vector2>(), 1f) : Vector2.zero;
         public Vector2 Look => Captured ? look.ReadValue<Vector2>() : Vector2.zero;
         public bool PointerLook => look.activeControl?.device is Pointer;
-        public bool Use => Captured && interact.WasPressedThisFrame();
+        int captureClickFrame = -1;
+        public bool Use => Captured && Time.frameCount != captureClickFrame && interact.WasPressedThisFrame();
         public bool JumpPressed => Captured && jump.WasPressedThisFrame();
         public bool SprintHeld => Captured && sprint.IsPressed();
 
@@ -24,6 +25,7 @@ namespace CBD.FirstPerson
             move = player.FindAction("Move", true);
             look = player.FindAction("Look", true);
             interact = player.FindAction("Interact", true);
+            interact.AddBinding("<Mouse>/leftButton");
             jump = player.FindAction("Jump", true);
             sprint = player.FindAction("Sprint", true);
             sprint.AddBinding("<Keyboard>/rightShift");
@@ -37,7 +39,11 @@ namespace CBD.FirstPerson
         void Update()
         {
             if (Keyboard.current?.escapeKey.wasPressedThisFrame == true) Capture(false);
-            else if (!Captured && Mouse.current?.leftButton.wasPressedThisFrame == true) Capture(true);
+            else if (!Captured && Mouse.current?.leftButton.wasPressedThisFrame == true)
+            {
+                captureClickFrame = Time.frameCount;
+                Capture(true);
+            }
         }
 
         static void Capture(bool value)
