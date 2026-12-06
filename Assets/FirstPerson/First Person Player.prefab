@@ -155,6 +155,7 @@ GameObject:
   - component: {fileID: 5902915581859952126}
   - component: {fileID: 1294871247888747294}
   - component: {fileID: 1988352059314849143}
+  - component: {fileID: 5284165733831684835}
   m_Layer: 2
   m_Name: First Person Player
   m_TagString: Untagged
@@ -434,3 +435,16 @@ MonoBehaviour:
   keyIntensity: 10
   fillColour: {r: 0.72, g: 0.85, b: 1, a: 1}
   fillIntensity: 6
+--- !u!114 &5284165733831684835
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4315833279450817005}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1bb7c20013075434d8bd21ff933b994b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CBD.FirstPerson.FixedObservation
+  eyes: {fileID: 378235303235058258}

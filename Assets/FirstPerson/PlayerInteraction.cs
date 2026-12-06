@@ -17,15 +17,18 @@ namespace CBD.FirstPerson
         FirstPersonInput input;
         bool targeted;
         ObjectInspection inspection;
+        FixedObservation observation;
         void Awake()
         {
             input = GetComponent<FirstPersonInput>();
             inspection = GetComponent<ObjectInspection>();
+            observation = GetComponent<FixedObservation>();
         }
 
         void LateUpdate()
         {
             targeted = false;
+            if (observation && observation.Active) { observation.Tick(); return; }
             if (inspection && inspection.Active)
             {
                 inspection.Tick(input.Use);
@@ -41,16 +44,21 @@ namespace CBD.FirstPerson
                 return;
             }
             var target = hit.collider.GetComponentInParent<IInteractable>();
-            var item = target as InspectableObject;
+            var item = target as HighlightedInteractable;
             float range = item && item.interactionDistance > 0 ? item.interactionDistance : interactionDistance;
             targeted = hit.distance <= range && target != null && !(target is Behaviour b && !b.isActiveAndEnabled)
                 && target.CanInteract(gameObject);
             inspection?.Highlight(targeted ? item : null,hit.point,hit.collider);
-            if (targeted && input.Use) target.Interact(gameObject);
+            if (targeted && input.Use)
+            {
+                target.Interact(gameObject);
+                if (observation && observation.Active) inspection?.Highlight(null,default);
+            }
         }
 
         void OnGUI()
         {
+            if (observation && observation.Active) return;
             if (Event.current.type != EventType.Repaint || !input.Captured || (inspection && inspection.Active)) return;
             Rect viewport = eyes.pixelRect;
             float side = targeted ? size + 2 : size;
@@ -62,3 +70,4 @@ namespace CBD.FirstPerson
         }
     }
 }
+

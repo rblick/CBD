@@ -8,12 +8,12 @@ namespace CBD.FirstPerson
     {
         readonly Material shell;
         readonly MaterialPropertyBlock properties = new MaterialPropertyBlock();
-        InspectableObject current;
+        HighlightedInteractable current;
         Renderer[] parts;
 
         public TargetOutline(Shader shader) { shell = new Material(shader); }
 
-        public void Draw(InspectableObject item, Camera camera, ObjectInspection settings)
+        public void Draw(HighlightedInteractable item, Camera camera, ObjectInspection settings)
         {
             if (item != current)
             {
@@ -59,3 +59,4 @@ namespace CBD.FirstPerson
         public void Dispose() { Clear(); Object.Destroy(shell); }
     }
 }
+

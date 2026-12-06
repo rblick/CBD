@@ -32,7 +32,7 @@ namespace CBD.FirstPerson
         [Min(0)] public float fillIntensity = 6;
 
         InspectableObject item;
-        InspectableObject hovered;
+        HighlightedInteractable hovered;
         Collider hitSurface;
         bool requireSurface;
         TargetOutline outline;
@@ -45,7 +45,7 @@ namespace CBD.FirstPerson
         InspectionUI ui;
         internal bool Active => model != null;
 
-        internal void Highlight(InspectableObject target,Vector3 point,Collider surface = null)
+        internal void Highlight(HighlightedInteractable target,Vector3 point,Collider surface = null)
         {
             hovered = target;
             hitSurface = target ? surface : null;
@@ -57,6 +57,7 @@ namespace CBD.FirstPerson
 
         public void Open(InspectableObject target)
         {
+            if (TryGetComponent<FixedObservation>(out var observation) && observation.Active) return;
             if (Active || !target || !target.isActiveAndEnabled) return;
             outline?.Clear();
             item = target;
@@ -102,3 +103,4 @@ namespace CBD.FirstPerson
 
     }
 }
+
