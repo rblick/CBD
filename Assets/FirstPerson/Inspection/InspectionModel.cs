@@ -35,6 +35,7 @@ namespace CBD.FirstPerson
             turntable.localPosition = item.positionOffset;
             camera = Child("Preview camera",stage.transform).gameObject.AddComponent<Camera>();
             camera.transform.localPosition = Vector3.back * 8;
+            camera.gameObject.AddComponent<CBD.Video.VideoOutput>().previewOnly = true;
             camera.orthographic = true;
             camera.orthographicSize = 1.08f;
             camera.clearFlags = CameraClearFlags.SolidColor;
@@ -120,4 +121,5 @@ namespace CBD.FirstPerson
         }
     }
 }
+
 

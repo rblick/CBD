@@ -22,6 +22,8 @@ namespace CBD.FirstPerson
             display = new GameObject("Inspection background output").AddComponent<Camera>();
             display.clearFlags = CameraClearFlags.SolidColor;
             display.backgroundColor = Color.black;
+            display.gameObject.AddComponent<CBD.Video.VideoOutput>().source = eyes;
+            CBD.Video.VideoOutput.Cut(eyes);
             display.cullingMask = 1 << 31;
             display.transform.position = Vector3.down * 12000;
             display.farClipPlane = 4;
@@ -76,4 +78,5 @@ namespace CBD.FirstPerson
         }
     }
 }
+
 

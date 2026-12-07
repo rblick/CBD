@@ -56,18 +56,24 @@ namespace CBD.FirstPerson
             }
         }
 
+        internal int FilteredFrame { get; set; } = -1;
+        internal bool ShowDot => isActiveAndEnabled && input && input.Captured && !(inspection && inspection.Active) && !(observation && observation.Active);
+        internal float DotSize => targeted ? size + 2 : size;
+        internal Color DotColour => targeted ? available : idle;
+
         void OnGUI()
         {
             if (observation && observation.Active) return;
-            if (Event.current.type != EventType.Repaint || !input.Captured || (inspection && inspection.Active)) return;
+            if (Event.current.type != EventType.Repaint || !ShowDot || FilteredFrame == Time.frameCount) return;
             Rect viewport = eyes.pixelRect;
-            float side = targeted ? size + 2 : size;
+            float side = DotSize;
             Color previous = GUI.color;
-            GUI.color = targeted ? available : idle;
+            GUI.color = DotColour;
             GUI.DrawTexture(new Rect(viewport.center.x - side / 2f,
                 Screen.height - viewport.center.y - side / 2f, side, side), Texture2D.whiteTexture);
             GUI.color = previous;
         }
     }
 }
+
 

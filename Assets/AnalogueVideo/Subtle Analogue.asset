@@ -1,0 +1,98 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 710307de44c5a8741bba5a7c057145a0, type: 3}
+  m_Name: Subtle Analogue
+  m_EditorClassIdentifier: Assembly-CSharp::CBD.Video.VideoPreset
+  grain:
+    enabled: 1
+    amount: 0.022
+    size: 1.4
+    speed: 22
+    colour: 0.18
+  interference:
+    enabled: 0
+    amount: 0.12
+    frequency: 0.5
+    duration: 0.22
+    speed: 0.5
+    continuous: 0
+  tracking:
+    enabled: 0
+    frequency: 0.35
+    displacement: 7
+    thickness: 0.055
+    duration: 0.2
+    bottom: 0.45
+  softness:
+    enabled: 1
+    horizontal: 0.65
+    vertical: 0.28
+    bleed: 0.24
+  colour:
+    enabled: 1
+    saturation: 1.06
+    contrast: 1.07
+    brightness: 1
+    gamma: 1
+    temperature: 0.04
+    blackLift: 0.025
+    crush: 0.01
+    tint: {r: 1, g: 1, b: 1, a: 1}
+  misalignment:
+    enabled: 1
+    distance: 0.45
+    angle: 0
+    animated: 1
+    chromaTrail: 0.28
+  scanlines:
+    enabled: 0
+    opacity: 0.115
+    spacing: 4
+    thickness: 0.42
+    roll: 0
+  curvature:
+    enabled: 0
+    horizontal: 0.023
+    vertical: 0.02
+    corners: 0.025
+  phosphor:
+    enabled: 0
+    size: 1.5
+    amount: 0.09
+  halation:
+    enabled: 1
+    amount: 0.09
+    radius: 3
+    threshold: 0.68
+  instability:
+    enabled: 0
+    wobble: 0.8
+    wobbleRate: 0.65
+    vertical: 0.8
+    verticalRate: 0.2
+    flicker: 0.018
+    flickerRate: 0.7
+  vignette:
+    enabled: 1
+    amount: 0.17
+    radius: 0.78
+    softness: 0.5
+  ghosting:
+    enabled: 0
+    amount: 0.25
+    seconds: 0.16
+  resolution:
+    enabled: 0
+    width: 520
+    height: 360
+    filter: 0.8
+    softness: 0.35

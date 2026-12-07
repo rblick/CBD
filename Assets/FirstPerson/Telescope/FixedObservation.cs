@@ -54,6 +54,7 @@ namespace CBD.FirstPerson
             GetComponent<AudioSource>().Stop();
             Active = true;
             input.Observing = true;
+            CBD.Video.VideoOutput.Cut(eyes);
             eyes.fieldOfView = scope.fieldOfView;
             eyes.transform.SetPositionAndRotation(viewpoint,initial);
         }
@@ -85,9 +86,11 @@ namespace CBD.FirstPerson
             if (eyes)
             {
                 eyes.transform.SetLocalPositionAndRotation(localPosition,localRotation);
+                CBD.Video.VideoOutput.Cut(eyes);
                 eyes.fieldOfView = previousFov;
             }
             for (int i=0;i<walking.Length;i++) if (walking[i]) walking[i].enabled = wasEnabled[i];
         }
     }
 }
+
