@@ -72,6 +72,7 @@ namespace CBD.FirstPerson
             ui.Update(this,backdrop,0);
             fade = 0;
             closing = false;
+            item.BeginInspection();
         }
         internal void Tick(bool use)
         {
@@ -97,7 +98,9 @@ namespace CBD.FirstPerson
             ui = null;
             model = null;
             backdrop = null;
+            var finished = item;
             item = null;
+            if (finished) finished.EndInspection();
         }
         void OnDisable() { Finish(); outline?.Dispose(); outline = null; }
 

@@ -5,6 +5,17 @@ namespace CBD.FirstPerson
     [DisallowMultipleComponent]
     public sealed class InspectableObject : HighlightedInteractable
     {
+        int viewers;
+        public bool IsInspected => viewers > 0;
+        public event System.Action<bool> InspectionChanged;
+        internal void BeginInspection()
+        {
+            if (++viewers == 1) InspectionChanged?.Invoke(true);
+        }
+        internal void EndInspection()
+        {
+            if (viewers > 0 && --viewers == 0) InspectionChanged?.Invoke(false);
+        }
         [Header("Identity and range")]
         public string displayName;
         [Tooltip("Metres from the camera to the original interaction point. Zero uses the player default."), Min(0)]

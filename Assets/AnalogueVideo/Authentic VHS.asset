@@ -20,14 +20,14 @@ MonoBehaviour:
     colour: 0.18
   interference:
     enabled: 1
-    amount: 0.12
-    frequency: 0.5
-    duration: 0.22
-    speed: 0.5
+    amount: 0.168
+    frequency: 7.86
+    duration: 3
+    speed: 5
     continuous: 0
   tracking:
     enabled: 1
-    frequency: 0.35
+    frequency: 3.13
     displacement: 7
     thickness: 0.055
     duration: 0.2
@@ -39,7 +39,7 @@ MonoBehaviour:
     bleed: 0.24
   colour:
     enabled: 1
-    saturation: 1.14
+    saturation: 1.86
     contrast: 1.07
     brightness: 1
     gamma: 1
@@ -55,27 +55,27 @@ MonoBehaviour:
     chromaTrail: 0.28
   scanlines:
     enabled: 1
-    opacity: 0.115
-    spacing: 4
+    opacity: 0.9
+    spacing: 2
     thickness: 0.42
     roll: 0
   curvature:
     enabled: 0
-    horizontal: 0.023
+    horizontal: 0
     vertical: 0.02
     corners: 0.025
   phosphor:
-    enabled: 0
-    size: 1.5
-    amount: 0.09
+    enabled: 1
+    size: 8
+    amount: 0.8
   halation:
     enabled: 1
-    amount: 0.09
-    radius: 3
-    threshold: 0.68
+    amount: 0.316
+    radius: 0.5
+    threshold: 0.452
   instability:
     enabled: 1
-    wobble: 0.8
+    wobble: 1.93
     wobbleRate: 0.65
     vertical: 0.8
     verticalRate: 0.2
@@ -88,11 +88,11 @@ MonoBehaviour:
     softness: 0.5
   ghosting:
     enabled: 0
-    amount: 0.25
+    amount: 0.096
     seconds: 0.16
   resolution:
     enabled: 0
-    width: 520
+    width: 171
     height: 360
     filter: 0.8
-    softness: 0.35
+    softness: 0
