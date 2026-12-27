@@ -33,6 +33,8 @@ namespace CBD.FirstPerson
             alignment.localPosition = -(bounds.center - stage.transform.position) * factor;
             alignment.localScale = Vector3.one * factor;
             turntable.localPosition = item.positionOffset;
+            // The camera is on -Z. Turn the model toward it, then 20 degrees to screen-right.
+            turntable.localRotation = Quaternion.Euler(0f, 160f, 0f);
             camera = Child("Preview camera",stage.transform).gameObject.AddComponent<Camera>();
             camera.transform.localPosition = Vector3.back * 8;
             camera.gameObject.AddComponent<CBD.Video.VideoOutput>().previewOnly = true;
@@ -121,5 +123,6 @@ namespace CBD.FirstPerson
         }
     }
 }
+
 
 

@@ -8,7 +8,7 @@ namespace CBD.FirstPerson
         [SerializeField] Camera eyes;
         [Header("Interaction")]
         [Min(0)] public float interactionDistance = 2.5f;
-        [Tooltip("Layers of eligible hit colliders. Other solid colliders still block the ray.")]
+        [Tooltip("Only eligible interactables on these layers can be targeted. Other colliders do not block selection.")]
         public LayerMask interactionLayers = ~0;
         [Header("Crosshair")]
         [Range(1, 12)] public int size = 4;
@@ -20,25 +20,33 @@ namespace CBD.FirstPerson
         FixedObservation observation;
         RaycastHit[] overlappingHits = new RaycastHit[8];
 
-        bool HitWorld(Ray ray,out RaycastHit hit)
+        bool TryTarget(Ray ray, out RaycastHit hit, out IInteractable target)
         {
-            if (!Physics.Raycast(ray,out hit,eyes.farClipPlane,~0,QueryTriggerInteraction.Ignore)) return false;
-            if (!hit.transform.IsChildOf(transform)) return true;
-
-            // At steep downward angles the capsule can sit between the eyes and the ground.
+            hit = default;
+            target = null;
+            // A full buffer can omit closer hits. Retry before choosing a target.
             int count;
-            while ((count = Physics.RaycastNonAlloc(ray,overlappingHits,eyes.farClipPlane,~0,QueryTriggerInteraction.Ignore)) == overlappingHits.Length)
-                System.Array.Resize(ref overlappingHits,overlappingHits.Length*2);
+            while ((count = Physics.RaycastNonAlloc(ray, overlappingHits, eyes.farClipPlane,
+                interactionLayers, QueryTriggerInteraction.Ignore)) == overlappingHits.Length)
+                System.Array.Resize(ref overlappingHits, overlappingHits.Length * 2);
+
             float closest = float.PositiveInfinity;
-            for (int i=0;i<count;i++)
+            for (int i = 0; i < count; i++)
             {
                 var candidate = overlappingHits[i];
                 if (candidate.distance >= closest || candidate.collider.transform.IsChildOf(transform)) continue;
+                var item = candidate.collider.GetComponentInParent<IInteractable>();
+                if (item == null || (item is Behaviour behaviour && !behaviour.isActiveAndEnabled)) continue;
+                float range = item is HighlightedInteractable highlighted && highlighted.interactionDistance > 0
+                    ? highlighted.interactionDistance : interactionDistance;
+                if (candidate.distance > range || !item.CanInteract(gameObject)) continue;
+                target = item;
                 hit = candidate;
-                closest = hit.distance;
+                closest = candidate.distance;
             }
-            return closest < float.PositiveInfinity;
+            return target != null;
         }
+
         void Awake()
         {
             input = GetComponent<FirstPersonInput>();
@@ -58,18 +66,8 @@ namespace CBD.FirstPerson
             if (!input.Captured) { inspection?.Highlight(null,default); return; }
             Ray centre = eyes.ViewportPointToRay(new Vector3(0.5f, 0.5f));
             Ray ray = new Ray(eyes.transform.position, centre.direction);
-            if (!HitWorld(ray, out var hit)
-                || (interactionLayers.value & (1 << hit.collider.gameObject.layer)) == 0)
-            {
-                inspection?.Highlight(null,default);
-                return;
-            }
-            var target = hit.collider.GetComponentInParent<IInteractable>();
-            var item = target as HighlightedInteractable;
-            float range = item && item.interactionDistance > 0 ? item.interactionDistance : interactionDistance;
-            targeted = hit.distance <= range && target != null && !(target is Behaviour b && !b.isActiveAndEnabled)
-                && target.CanInteract(gameObject);
-            inspection?.Highlight(targeted ? item : null,hit.point,hit.collider);
+            targeted = TryTarget(ray, out var hit, out var target);
+            inspection?.Highlight(target as HighlightedInteractable, hit.point, hit.collider);
             if (targeted && input.Use)
             {
                 target.Interact(gameObject);
