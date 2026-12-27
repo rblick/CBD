@@ -6,6 +6,11 @@ namespace CBD.FirstPerson
     public sealed class FixedObservation : MonoBehaviour
     {
         [SerializeField] Camera eyes;
+        [Header("Telescope rain")]
+        [SerializeField, Range(0, 2)] float rainStrength = 1f;
+        [SerializeField, Min(0)] float rainSpeed = 14f;
+        [SerializeField, Range(-10, 10)] float rainWind = 2.1f;
+        TelescopeRain rain;
         FirstPersonInput input;
         ObjectInspection inspection;
         Behaviour[] walking;
@@ -77,6 +82,13 @@ namespace CBD.FirstPerson
         static float Angle(float value,bool limited,Vector2 limits) => limited
             ? Mathf.Clamp(value,Mathf.Min(limits.x,limits.y),Mathf.Max(limits.x,limits.y))
             : Mathf.DeltaAngle(0,value);
+        void LateUpdate()
+        {
+            if (!Active || rainStrength <= 0 || !eyes) return;
+            rain ??= new TelescopeRain();
+            rain.Draw(eyes, viewpoint, rainStrength, rainSpeed, rainWind);
+        }
+        void OnDestroy() => rain?.Release();
         void OnDisable() => Leave();
         void Leave()
         {
