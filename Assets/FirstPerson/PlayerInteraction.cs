@@ -14,27 +14,33 @@ namespace CBD.FirstPerson
         [Range(1, 12)] public int size = 4;
         public Color idle = Color.white;
         public Color available = new Color(0.35f, 1f, 0.7f);
+        DiscoveryManager discovery;
         FirstPersonInput input;
         bool targeted;
         ObjectInspection inspection;
         FixedObservation observation;
         RaycastHit[] overlappingHits = new RaycastHit[8];
 
-        bool TryTarget(Ray ray, out RaycastHit hit, out IInteractable target)
+        bool TryTarget(Ray ray, out RaycastHit hit, out IInteractable target, out bool visible)
         {
             hit = default;
             target = null;
             // A full buffer can omit closer hits. Retry before choosing a target.
             int count;
             while ((count = Physics.RaycastNonAlloc(ray, overlappingHits, eyes.farClipPlane,
-                interactionLayers, QueryTriggerInteraction.Ignore)) == overlappingHits.Length)
+                ~0, QueryTriggerInteraction.Ignore)) == overlappingHits.Length)
                 System.Array.Resize(ref overlappingHits, overlappingHits.Length * 2);
 
             float closest = float.PositiveInfinity;
+            float obstacle = float.PositiveInfinity;
             for (int i = 0; i < count; i++)
             {
                 var candidate = overlappingHits[i];
-                if (candidate.distance >= closest || candidate.collider.transform.IsChildOf(transform)) continue;
+                if (candidate.collider.transform.IsChildOf(transform)) continue;
+                // Preserve through-cage clicks, but require an unobstructed hit for discovery.
+                obstacle = Mathf.Min(obstacle, candidate.distance);
+                if (candidate.distance >= closest ||
+                    (interactionLayers.value & (1 << candidate.collider.gameObject.layer)) == 0) continue;
                 var item = candidate.collider.GetComponentInParent<IInteractable>();
                 if (item == null || (item is Behaviour behaviour && !behaviour.isActiveAndEnabled)) continue;
                 float range = item is HighlightedInteractable highlighted && highlighted.interactionDistance > 0
@@ -44,11 +50,13 @@ namespace CBD.FirstPerson
                 hit = candidate;
                 closest = candidate.distance;
             }
+            visible = target != null && closest <= obstacle;
             return target != null;
         }
 
         void Awake()
         {
+            discovery = GetComponent<DiscoveryManager>();
             input = GetComponent<FirstPersonInput>();
             inspection = GetComponent<ObjectInspection>();
             observation = GetComponent<FixedObservation>();
@@ -57,6 +65,7 @@ namespace CBD.FirstPerson
         void LateUpdate()
         {
             targeted = false;
+            if (input.CompletionLocked) return;
             if (observation && observation.Active) { observation.Tick(); return; }
             if (inspection && inspection.Active)
             {
@@ -66,7 +75,8 @@ namespace CBD.FirstPerson
             if (!input.Captured) { inspection?.Highlight(null,default); return; }
             Ray centre = eyes.ViewportPointToRay(new Vector3(0.5f, 0.5f));
             Ray ray = new Ray(eyes.transform.position, centre.direction);
-            targeted = TryTarget(ray, out var hit, out var target);
+            targeted = TryTarget(ray, out var hit, out var target, out bool visible);
+            if (discovery && discovery.Observe(target as HighlightedInteractable, visible)) return;
             inspection?.Highlight(target as HighlightedInteractable, hit.point, hit.collider);
             if (targeted && input.Use)
             {
@@ -76,7 +86,7 @@ namespace CBD.FirstPerson
         }
 
         internal int FilteredFrame { get; set; } = -1;
-        internal bool ShowDot => isActiveAndEnabled && input && input.Captured && !(inspection && inspection.Active) && !(observation && observation.Active);
+        internal bool ShowDot => isActiveAndEnabled && input && !input.CompletionLocked && input.Captured && !(inspection && inspection.Active) && !(observation && observation.Active);
         internal float DotSize => targeted ? size + 2 : size;
         internal Color DotColour => targeted ? available : idle;
 

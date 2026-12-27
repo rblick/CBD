@@ -22,7 +22,7 @@ namespace CBD.FirstPerson
         bool clampYaw, clampPitch;
         int enteredFrame;
         public bool Active { get; private set; }
-        public bool Available => isActiveAndEnabled && !Active && (!inspection || !inspection.Active);
+        public bool Available => isActiveAndEnabled && !Active && (!input || !input.CompletionLocked) && (!inspection || !inspection.Active);
 
         void Awake()
         {

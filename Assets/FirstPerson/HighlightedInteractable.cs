@@ -4,6 +4,10 @@ namespace CBD.FirstPerson
 {
     public abstract class HighlightedInteractable : MonoBehaviour, IInteractable
     {
+        [Header("Discovery")]
+        public bool countsForDiscovery = true;
+        [Tooltip("Count this target through solid colliders, for example a cage. Interaction range still applies.")]
+        public bool discoverThroughColliders;
         [Header("Interaction range")]
         [Tooltip("Metres to the hit surface. Zero uses the player's default."), Min(0)]
         public float interactionDistance;

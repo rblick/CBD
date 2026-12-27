@@ -33,7 +33,7 @@ namespace CBD.FirstPerson
             label.rectTransform.pivot = new Vector2(0.5f,1);
         }
 
-        static T Element<T>(string name,Canvas canvas) where T : Graphic
+        internal static T Element<T>(string name,Canvas canvas) where T : Graphic
         {
             var go = new GameObject(name,typeof(RectTransform),typeof(T));
             go.layer = canvas.gameObject.layer;

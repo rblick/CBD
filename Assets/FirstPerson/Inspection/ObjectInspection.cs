@@ -55,8 +55,12 @@ namespace CBD.FirstPerson
             outline.Draw(target,eyes,this);
         }
 
+        internal InspectionBackdrop CreateBackdrop() => new InspectionBackdrop(eyes,blurShader);
+        internal Vector3 ListenerPosition => eyes.transform.position;
+
         public void Open(InspectableObject target)
         {
+            if (TryGetComponent<DiscoveryManager>(out var hunt) && hunt.Presenting) return;
             if (TryGetComponent<FixedObservation>(out var observation) && observation.Active) return;
             if (Active || !target || !target.isActiveAndEnabled) return;
             outline?.Clear();
@@ -66,7 +70,7 @@ namespace CBD.FirstPerson
             label = string.IsNullOrWhiteSpace(item.displayName) ? item.name : item.displayName;
             spin = (item.rotationSpeed < 0 ? rotationSpeed : item.rotationSpeed) * (item.reverseRotation ? -1 : 1);
             model = new InspectionModel(item,this,Mathf.CeilToInt(Mathf.Min(Screen.width,Screen.height)*displaySize));
-            backdrop = new InspectionBackdrop(eyes,blurShader);
+            backdrop = CreateBackdrop();
             backdrop.Strength = blurIntensity;
             ui = new InspectionUI(backdrop.Display,model.Image,label,this);
             ui.Update(this,backdrop,0);

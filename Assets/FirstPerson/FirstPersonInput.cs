@@ -14,6 +14,7 @@ namespace CBD.FirstPerson
         public Vector2 Move => Captured ? Vector2.ClampMagnitude(move.ReadValue<Vector2>(), 1f) : Vector2.zero;
         public Vector2 Look => Captured ? look.ReadValue<Vector2>() : Vector2.zero;
         public bool PointerLook => look.activeControl?.device is Pointer;
+        internal bool CompletionLocked { get; set; }
         internal bool Observing { get; set; }
         internal bool ObservationExitPressed => Application.isFocused && Mouse.current?.leftButton.wasPressedThisFrame == true;
         int captureClickFrame = -1;
@@ -40,7 +41,7 @@ namespace CBD.FirstPerson
 
         void Update()
         {
-            if (Observing)
+            if (Observing || CompletionLocked)
             {
                 if (Application.isFocused && !Captured) Capture(true);
                 return;
