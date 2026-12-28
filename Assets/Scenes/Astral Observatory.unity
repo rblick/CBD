@@ -723,12 +723,20 @@ PrefabInstance:
     m_TransformParent: {fileID: 0}
     m_Modifications:
     - target: {fileID: 1540472335176992037, guid: ef38f6521c752c14a97b293efbe0f1ef, type: 3}
+      propertyPath: lookSound
+      value: 
+      objectReference: {fileID: 8300000, guid: cf5de2fb9873e8b4a98d2184a0aa6b34, type: 3}
+    - target: {fileID: 1540472335176992037, guid: ef38f6521c752c14a97b293efbe0f1ef, type: 3}
       propertyPath: customModel
       value: 
       objectReference: {fileID: 0}
     - target: {fileID: 1540472335176992037, guid: ef38f6521c752c14a97b293efbe0f1ef, type: 3}
       propertyPath: displayName
-      value: (Did you really kiss the poster?)
+      value: (Did you just kiss the poster?)
+      objectReference: {fileID: 0}
+    - target: {fileID: 1540472335176992037, guid: ef38f6521c752c14a97b293efbe0f1ef, type: 3}
+      propertyPath: initialRotation.y
+      value: 180
       objectReference: {fileID: 0}
     - target: {fileID: 1540472335176992037, guid: ef38f6521c752c14a97b293efbe0f1ef, type: 3}
       propertyPath: discoverThroughColliders
@@ -3295,13 +3303,21 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 184732334}
     m_Modifications:
+    - target: {fileID: 21863468449870638, guid: ab110534112b523459d9373dcd38dd61, type: 3}
+      propertyPath: m_Size.x
+      value: 1.57
+      objectReference: {fileID: 0}
+    - target: {fileID: 21863468449870638, guid: ab110534112b523459d9373dcd38dd61, type: 3}
+      propertyPath: m_Size.y
+      value: 2.13
+      objectReference: {fileID: 0}
     - target: {fileID: 3015619353717065533, guid: ab110534112b523459d9373dcd38dd61, type: 3}
       propertyPath: m_Name
       value: BeatlesPoster
       objectReference: {fileID: 0}
     - target: {fileID: 7190766935229750976, guid: ab110534112b523459d9373dcd38dd61, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0.311
+      value: 0.309
       objectReference: {fileID: 0}
     - target: {fileID: 7190766935229750976, guid: ab110534112b523459d9373dcd38dd61, type: 3}
       propertyPath: m_LocalPosition.y
@@ -3309,7 +3325,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7190766935229750976, guid: ab110534112b523459d9373dcd38dd61, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -3.94
+      value: -3.943
       objectReference: {fileID: 0}
     - target: {fileID: 7190766935229750976, guid: ab110534112b523459d9373dcd38dd61, type: 3}
       propertyPath: m_LocalRotation.w

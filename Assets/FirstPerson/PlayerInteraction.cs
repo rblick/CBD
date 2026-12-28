@@ -76,11 +76,14 @@ namespace CBD.FirstPerson
             Ray centre = eyes.ViewportPointToRay(new Vector3(0.5f, 0.5f));
             Ray ray = new Ray(eyes.transform.position, centre.direction);
             targeted = TryTarget(ray, out var hit, out var target, out bool visible);
-            if (discovery && discovery.Observe(target as HighlightedInteractable, visible)) return;
-            inspection?.Highlight(target as HighlightedInteractable, hit.point, hit.collider);
+            var item = target as HighlightedInteractable;
+            if (discovery && discovery.Observe(item, visible)) return;
+            inspection?.Highlight(item, hit.point, hit.collider);
             if (targeted && input.Use)
             {
                 target.Interact(gameObject);
+                if (item && item.lookSound && item.lookVolume > 0)
+                    AudioSource.PlayClipAtPoint(item.lookSound, eyes.transform.position, item.lookVolume);
                 if (observation && observation.Active) inspection?.Highlight(null,default);
             }
         }
