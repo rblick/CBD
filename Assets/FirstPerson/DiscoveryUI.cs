@@ -73,7 +73,7 @@ namespace CBD.FirstPerson
             counter.color = Color.Lerp(c,Color.white,s.discoveryGlow ? glow : 0);
         }
 
-        public void Message(InspectionBackdrop backdrop,float alpha,bool prompt)
+        public void Message(InspectionBackdrop backdrop,string text,float alpha,bool prompt)
         {
             var s = settings;
             counter.enabled = false;
@@ -86,7 +86,7 @@ namespace CBD.FirstPerson
             var tint = s.messageColour;
             tint.a *= alpha;
             message.font = hint.font = Resolve(s.messageFont);
-            message.text = s.message;
+            message.text = text;
             message.color = tint;
             message.alignment = s.alignment;
             message.lineSpacing = s.lineSpacing;

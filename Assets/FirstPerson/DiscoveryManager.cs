@@ -23,8 +23,16 @@ namespace CBD.FirstPerson
         [Range(0,1)] public float counterOpacity = .92f;
         public bool discoveryGlow = true;
 
+        [Header("Opening")]
+        [Tooltip("Leave blank to skip the opening message.")]
+        [TextArea(3,12)] public string openingMessage = "Welcome to the Astral Observatory.\n\nLook around and see how many hidden treasures you can find.";
+
         [Header("Completion")]
         [TextArea(5,18)] public string message = "You found every little treasure in the observatory.\n\nStay a while. The stars will still be here.";
+        public AudioClip completionAudio;
+        [Range(0,1)] public float audioVolume = .6f;
+
+        [Header("Shared message settings")]
         public Font messageFont;
         [Min(8)] public int messageSize = 28;
         public Color messageColour = new Color(1,.97f,.9f);
@@ -33,15 +41,13 @@ namespace CBD.FirstPerson
         [Range(.8f,2)] public float lineSpacing = 1.25f;
         [Range(0,12)] public float blurIntensity = 4;
         [Min(0)] public float fadeIn = 1.2f, fadeOut = .65f;
-        [Min(0)] public float minimumDisplayDuration = 10;
-        public string instruction = "Press the middle mouse button to continue.";
-        public AudioClip completionAudio;
-        [Range(0,1)] public float audioVolume = .6f;
+        [Min(0)] public float minimumDisplayDuration = 5;
+        public string instruction = "Left-click to continue.";
 
         // Survive disabling or replacing the player, even with domain reload disabled.
         static readonly HashSet<HighlightedInteractable> found = new();
         static HighlightedInteractable final;
-        static bool complete, shown;
+        static bool complete, shown, welcomed;
         public int Count => found.Count;
         public bool Complete => complete;
         internal bool Presenting => backdrop != null;
@@ -50,7 +56,7 @@ namespace CBD.FirstPerson
         {
             found.Clear();
             final = null;
-            complete = shown = false;
+            complete = shown = welcomed = false;
         }
 
         ObjectInspection inspection;
@@ -61,7 +67,17 @@ namespace CBD.FirstPerson
         Behaviour[] controls;
         bool[] restore;
         float opened, closed, glow, fade, closingAlpha;
-        bool armed, closing;
+        bool armed, closing, opening;
+
+        System.Collections.IEnumerator Start()
+        {
+            if (welcomed || !tracking || string.IsNullOrWhiteSpace(openingMessage)) yield break;
+            welcomed = true;
+            BeginMessage(true);
+            // Exclude the time Unity spends loading and rendering the first frame.
+            yield return null;
+            if (Presenting && opening) opened = Time.unscaledTime;
+        }
 
         void Awake()
         {
@@ -98,6 +114,13 @@ namespace CBD.FirstPerson
             }
             if (!complete || shown || (final && item == final)) return false;
             shown = true;
+            BeginMessage(false);
+            return true;
+        }
+
+        void BeginMessage(bool isOpening)
+        {
+            opening = isOpening;
             inspection.Highlight(null, default);
             backdrop = inspection.CreateBackdrop();
             input.CompletionLocked = true;
@@ -108,9 +131,8 @@ namespace CBD.FirstPerson
             }
             armed = closing = false;
             opened = Time.unscaledTime;
-            if (completionAudio) AudioSource.PlayClipAtPoint(completionAudio, inspection.ListenerPosition, audioVolume);
+            if (!opening && completionAudio) AudioSource.PlayClipAtPoint(completionAudio, inspection.ListenerPosition, audioVolume);
             Present();
-            return true;
         }
 
         void LateUpdate()
@@ -130,7 +152,7 @@ namespace CBD.FirstPerson
             {
                 fade = fadeIn <= 0 ? 1 : Mathf.Clamp01(elapsed / fadeIn);
                 // Arm only after the prompt has appeared. Never reuse a press from the waiting period.
-                if (armed && Mouse.current?.middleButton.wasPressedThisFrame == true)
+                if (armed && Mouse.current?.leftButton.wasPressedThisFrame == true)
                 {
                     closed = now;
                     closingAlpha = fade;
@@ -145,7 +167,7 @@ namespace CBD.FirstPerson
             }
             backdrop.Resize();
             backdrop.Strength = blurIntensity;
-            ui.Message(backdrop, Mathf.SmoothStep(0,1,fade), armed);
+            ui.Message(backdrop, opening ? openingMessage : message, Mathf.SmoothStep(0,1,fade), armed);
         }
 
         void Finish()
@@ -180,4 +202,5 @@ namespace CBD.FirstPerson
 #endif
     }
 }
+
 
