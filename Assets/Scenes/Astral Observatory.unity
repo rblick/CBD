@@ -191,6 +191,28 @@ PrefabInstance:
       propertyPath: total
       value: 9
       objectReference: {fileID: 0}
+    - target: {fileID: 8201987814223954107, guid: 988efa8b18e75224a8fe6e0aafa12246, type: 3}
+      propertyPath: message
+      value: 'You found all the secrets in the observatory!
+
+
+        You will have
+        good fortune in 2027!
+
+
+        Happy Birthday Christine!'
+      objectReference: {fileID: 0}
+    - target: {fileID: 8201987814223954107, guid: 988efa8b18e75224a8fe6e0aafa12246, type: 3}
+      propertyPath: openingMessage
+      value: 'You enter a strange yet familiar place.
+
+
+        There are 9 secrets
+        to find.
+
+
+        Look around and see how many you can find.'
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

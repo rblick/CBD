@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Astral Observatory</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#060a17;color:#fff5d9;font:16px system-ui}
+canvas,main{position:fixed;inset:0;width:100%;height:100%;outline:none}
+main{display:grid;place-content:center;text-align:center;background:radial-gradient(ellipse at 50% 115%,#274056,#10192e 53%,#050917)}
+main[hidden]{display:none}h1{font:normal clamp(34px,6vw,82px) Georgia;letter-spacing:.04em;margin:.35em 0}
+p{color:#c0cde2;line-height:1.7;padding:0 16px}button{cursor:pointer;background:#ffedbd;color:#141c31;border:0;border-radius:6px;font:600 16px system-ui;padding:14px 28px;margin:auto}
+button:disabled{opacity:.7;cursor:wait}svg{margin:auto;color:#ffe1a1}
+</style></head>
+<body>
+<canvas id="unity-canvas" tabindex="0" aria-label="Astral Observatory"></canvas>
+<main id="cover">
+<svg width="88" height="88" viewBox="-44 -44 88 88" fill="none" stroke="currentColor" aria-hidden="true"><circle r="31"/><ellipse rx="42" ry="13" transform="rotate(-32)"/><path fill="currentColor" d="M0 -22 Q1 -1 15 0 Q1 1 0 22 Q-1 1 -15 0 Q-1 -1 0 -22"/><circle cx="25" cy="-19" r="3" fill="currentColor"/></svg>
+<h1>Astral Observatory</h1>
+<button id="enter" disabled>Loading…</button>
+<p id="note">WASD to move · Mouse to look · Left click to interact<br>Esc releases the pointer. Click inside to return.</p>
+</main>
+<script src="Build/{{{ LOADER_FILENAME }}}"></script>
+<script>
+const canvas=document.querySelector('canvas'), enter=document.querySelector('button'), cover=document.querySelector('main');
+function fail(e){console.error(e);cover.hidden=false;enter.disabled=true;enter.textContent='Unable to start';document.querySelector('p').textContent=String(e)}
+function capture(){
+ canvas.focus();
+ if(!document.pointerLockElement && canvas.requestPointerLock)
+   canvas.requestPointerLock()?.catch(()=>{});
+}
+canvas.addEventListener('pointerdown',capture);
+canvas.oncontextmenu=e=>e.preventDefault();
+if(location.protocol==='file:')fail('Open this game through a web server or use Unity Build And Run.');
+else if(typeof createUnityInstance!=='function')fail('The game loader could not be loaded.');
+else {
+ enter.textContent='Enter observatory';enter.disabled=false;
+ enter.onclick=()=>{
+  enter.disabled=true;capture();
+  createUnityInstance(canvas,{
+   dataUrl:"Build/{{{ DATA_FILENAME }}}",frameworkUrl:"Build/{{{ FRAMEWORK_FILENAME }}}",codeUrl:"Build/{{{ CODE_FILENAME }}}",
+   streamingAssetsUrl:"StreamingAssets",companyName:{{{ JSON.stringify(COMPANY_NAME) }}},productName:{{{ JSON.stringify(PRODUCT_NAME) }}},productVersion:{{{ JSON.stringify(PRODUCT_VERSION) }}},devicePixelRatio:1
+  },p=>enter.textContent='Loading '+Math.round(100*p)+'%').then(()=>{cover.hidden=true;canvas.focus()}).catch(fail)
+ };
+}
+</script></body></html>
